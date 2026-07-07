@@ -26,6 +26,11 @@
                             <i class="fas fa-home me-1"></i>Home
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Property" asp-action="Index">
+                            <i class="fas fa-search me-1"></i>Search Properties
+                        </a>
+                    </li>
                 </ul>
                 <ul class="navbar-nav">
                     @if (Context.Request.Cookies.ContainsKey("NestoraToken"))
@@ -44,6 +49,16 @@
                                 <li>
                                     <a class="dropdown-item" asp-controller="Profile" asp-action="EditProfile">
                                         <i class="fas fa-edit me-2"></i>Edit Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Property" asp-action="MyListings">
+                                        <i class="fas fa-building me-2"></i>My Listings
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Subscription" asp-action="Index">
+                                        <i class="fas fa-credit-card me-2"></i>Subscriptions
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider" /></li>

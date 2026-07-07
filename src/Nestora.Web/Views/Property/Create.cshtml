@@ -1,0 +1,260 @@
+@model Nestora.Web.Models.Property.ListingFormViewModel
+@{
+    ViewData["Title"] = "Publish Property";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white py-4 text-center">
+                    <h2 class="fw-bold mb-1"><i class="fas fa-building me-2 text-primary"></i>List Your Property</h2>
+                    <p class="mb-0 opacity-75">Publish a new listing to start attracting buyers or tenants.</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Section 1: Basic Information -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-file-invoice me-2"></i>Basic Info</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label asp-for="CreateDto.Title" class="form-label fw-bold">Listing Title</label>
+                                <input asp-for="CreateDto.Title" class="form-control" placeholder="e.g. Spacious 2-Bedroom Furnished Apartment in Zamalek" />
+                                <span asp-validation-for="CreateDto.Title" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="CreateDto.Description" class="form-label fw-bold">Detailed Description</label>
+                                <textarea asp-for="CreateDto.Description" class="form-control" rows="5" placeholder="Describe facilities, amenities, environment..."></textarea>
+                                <span asp-validation-for="CreateDto.Description" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CreateDto.PropertyCategoryId" class="form-label fw-bold">Property Category</label>
+                                <select asp-for="CreateDto.PropertyCategoryId" class="form-select">
+                                    <option value="">Select Category</option>
+                                    @foreach (var cat in Model.Categories)
+                                    {
+                                        <option value="@cat.Id">@cat.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CreateDto.PropertyCategoryId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CreateDto.PropertyTypeId" id="PropertyTypeIdSelect" class="form-label fw-bold">Property Type</label>
+                                <select asp-for="CreateDto.PropertyTypeId" class="form-select">
+                                    <option value="">Select Type</option>
+                                    @foreach (var t in Model.Types)
+                                    {
+                                        <option value="@t.Id">@t.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CreateDto.PropertyTypeId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CreateDto.ListingType" class="form-label fw-bold">Listing Type</label>
+                                <select asp-for="CreateDto.ListingType" class="form-select">
+                                    <option value="0">Rent</option>
+                                    <option value="1">Sale</option>
+                                </select>
+                                <span asp-validation-for="CreateDto.ListingType" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CreateDto.Price" class="form-label fw-bold">Price (EGP)</label>
+                                <input asp-for="CreateDto.Price" class="form-control" type="number" step="0.01" placeholder="e.g. 15000" />
+                                <span asp-validation-for="CreateDto.Price" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Specifications -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-list me-2"></i>Specifications</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.Area" class="form-label fw-bold">Area (sqm)</label>
+                                <input asp-for="CreateDto.Area" class="form-control" type="number" placeholder="e.g. 120" />
+                                <span asp-validation-for="CreateDto.Area" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.Rooms" class="form-label fw-bold">Rooms</label>
+                                <input asp-for="CreateDto.Rooms" class="form-control" type="number" placeholder="e.g. 3" />
+                                <span asp-validation-for="CreateDto.Rooms" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.Bathrooms" class="form-label fw-bold">Bathrooms</label>
+                                <input asp-for="CreateDto.Bathrooms" class="form-control" type="number" placeholder="e.g. 2" />
+                                <span asp-validation-for="CreateDto.Bathrooms" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.Floor" class="form-label fw-bold">Floor</label>
+                                <input asp-for="CreateDto.Floor" class="form-control" type="number" placeholder="e.g. 2" />
+                                <span asp-validation-for="CreateDto.Floor" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.TotalFloors" class="form-label fw-bold">Total Floors in Bldg</label>
+                                <input asp-for="CreateDto.TotalFloors" class="form-control" type="number" placeholder="e.g. 5" />
+                                <span asp-validation-for="CreateDto.TotalFloors" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.YearBuilt" class="form-label fw-bold">Year Built</label>
+                                <input asp-for="CreateDto.YearBuilt" class="form-control" type="number" placeholder="e.g. 2020" />
+                                <span asp-validation-for="CreateDto.YearBuilt" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Location -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-map-marker-alt me-2"></i>Location</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.Governorate" class="form-label fw-bold">Governorate</label>
+                                <input asp-for="CreateDto.Governorate" class="form-control" placeholder="e.g. Cairo" />
+                                <span asp-validation-for="CreateDto.Governorate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.City" class="form-label fw-bold">City</label>
+                                <input asp-for="CreateDto.City" class="form-control" placeholder="e.g. Nasr City" />
+                                <span asp-validation-for="CreateDto.City" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CreateDto.District" class="form-label fw-bold">District</label>
+                                <input asp-for="CreateDto.District" class="form-control" placeholder="e.g. Area 1" />
+                                <span asp-validation-for="CreateDto.District" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="CreateDto.FullAddress" class="form-label fw-bold">Full Address Details</label>
+                                <input asp-for="CreateDto.FullAddress" class="form-control" placeholder="e.g. Building 12, Street 4, Nasr City, Cairo" />
+                                <span asp-validation-for="CreateDto.FullAddress" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Student Housing (Shown Dynamically) -->
+                        <div id="StudentHousingFields" class="p-4 bg-light rounded-3 mb-4" style="display: none;">
+                            <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-graduation-cap me-2"></i>Student Housing Specifics</h4>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label asp-for="CreateDto.NearbyUniversity" class="form-label fw-bold">Nearby University</label>
+                                    <input asp-for="CreateDto.NearbyUniversity" class="form-control" placeholder="e.g. Cairo University" />
+                                    <span asp-validation-for="CreateDto.NearbyUniversity" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="CreateDto.GenderAssignment" class="form-label fw-bold">Gender Restriction</label>
+                                    <select asp-for="CreateDto.GenderAssignment" class="form-select">
+                                        <option value="0">Unassigned (First Booking Assigns)</option>
+                                        <option value="1">Male Only</option>
+                                        <option value="2">Female Only</option>
+                                    </select>
+                                    <span asp-validation-for="CreateDto.GenderAssignment" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="CreateDto.SharingType" class="form-label fw-bold">Sharing Preference</label>
+                                    <select asp-for="CreateDto.SharingType" class="form-select">
+                                        <option value="0">Shared Room</option>
+                                        <option value="1">Private Room</option>
+                                    </select>
+                                    <span asp-validation-for="CreateDto.SharingType" class="text-danger small"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="CreateDto.Utilities" class="form-label fw-bold">Utilities Details</label>
+                                    <input asp-for="CreateDto.Utilities" class="form-control" placeholder="e.g. Electricity, Water, Internet included." />
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">Beds Setup</h5>
+                                <button type="button" id="AddBedBtn" class="btn btn-sm btn-dark">
+                                    <i class="fas fa-plus me-1"></i>Add Bed
+                                </button>
+                            </div>
+                            <div id="BedsContainer">
+                                <!-- Dynamic beds appended here -->
+                            </div>
+                        </div>
+
+                        <!-- Section 5: Property Images -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-images me-2"></i>Property Images</h4>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Select Photos (Minimum 3, Maximum 20)</label>
+                            <input type="file" name="images" class="form-control" multiple accept="image/*" required />
+                            <span class="text-muted small">The first selected image will be used as the listing's main cover image.</span>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-paper-plane me-2"></i>Publish Listing
+                            </button>
+                            <a asp-action="MyListings" class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var typeSelect = document.querySelector('#PropertyTypeIdSelect select');
+            var studentHousingFields = document.getElementById('StudentHousingFields');
+            var bedsContainer = document.getElementById('BedsContainer');
+            var addBedBtn = document.getElementById('AddBedBtn');
+            var bedIndex = 0;
+
+            function toggleStudentHousing() {
+                if (typeSelect.value === '5') { // 5 is Student Housing ID
+                    studentHousingFields.style.display = 'block';
+                    if (bedsContainer.children.length === 0) {
+                        addBedRow(); // Add first row automatically
+                    }
+                } else {
+                    studentHousingFields.style.display = 'none';
+                }
+            }
+
+            function addBedRow() {
+                var row = document.createElement('div');
+                row.className = 'row g-2 mb-2 align-items-end bed-row';
+                row.innerHTML = `
+                    <div class="col-md-5">
+                        <label class="form-label small">Bed Reference Number</label>
+                        <input type="text" name="CreateDto.Beds[${bedIndex}].BedNumber" class="form-control" placeholder="e.g. Bed A, Room 1 Bed 1" required />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small">Bed Monthly Price (EGP)</label>
+                        <input type="number" name="CreateDto.Beds[${bedIndex}].BedPrice" class="form-control" placeholder="e.g. 2500" required min="1" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-danger w-100 remove-bed-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                row.querySelector('.remove-bed-btn').addEventListener('click', function () {
+                    row.remove();
+                    reindexBeds();
+                });
+
+                bedsContainer.appendChild(row);
+                bedIndex++;
+            }
+
+            function reindexBeds() {
+                var rows = bedsContainer.querySelectorAll('.bed-row');
+                bedIndex = 0;
+                rows.forEach(function (row) {
+                    row.querySelector('input[name*="BedNumber"]').name = `CreateDto.Beds[${bedIndex}].BedNumber`;
+                    row.querySelector('input[name*="BedPrice"]').name = `CreateDto.Beds[${bedIndex}].BedPrice`;
+                    bedIndex++;
+                });
+            }
+
+            typeSelect.addEventListener('change', toggleStudentHousing);
+            addBedBtn.addEventListener('click', addBedRow);
+
+            toggleStudentHousing(); // Run initially
+        });
+    </script>
+}

@@ -1,0 +1,115 @@
+@model IEnumerable<Nestora.Application.DTOs.Property.PropertyListingDto>
+@{
+    ViewData["Title"] = "My Listings";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold mb-1">My Property Listings</h1>
+            <p class="text-muted mb-0">Manage your active, paused, and expired listings</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary btn-lg shadow-sm">
+            <i class="fas fa-plus me-2"></i>Add New Listing
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 bg-light rounded-3 shadow-sm">
+            <i class="fas fa-building-circle-arrow-right fa-4x text-muted mb-3"></i>
+            <h3 class="fw-bold">No Listings Published</h3>
+            <p class="text-muted mb-4">You have not published any properties on Nestora yet.</p>
+            <a asp-action="Create" class="btn btn-primary px-4">Publish Your First Property</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var listing in Model)
+            {
+                var mainImage = listing.Images?.FirstOrDefault(i => i.IsMain)?.ImageUrl 
+                                ?? listing.Images?.FirstOrDefault()?.ImageUrl 
+                                ?? "/images/property-placeholder.jpg";
+
+                var statusBadgeClass = listing.Status switch
+                {
+                    Nestora.Domain.Enums.ListingStatus.Active => "success",
+                    Nestora.Domain.Enums.ListingStatus.Paused => "warning",
+                    Nestora.Domain.Enums.ListingStatus.Expired => "danger",
+                    _ => "secondary"
+                };
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm overflow-hidden position-relative">
+                        <!-- Status Badge -->
+                        <span class="badge bg-@statusBadgeClass position-absolute m-3 fs-6 px-3 py-2" style="top:0; left:0; z-index:10;">
+                            @listing.Status
+                        </span>
+
+                        <div style="height: 200px; position:relative;">
+                            <img src="@mainImage" alt="@listing.Title" class="w-100 h-100 object-fit-cover" />
+                        </div>
+
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-primary small fw-bold">@listing.PropertyTypeName</span>
+                                    <span class="text-success fw-bold">@listing.Price.ToString("C0", new System.Globalization.CultureInfo("en-EG"))</span>
+                                </div>
+                                <h5 class="card-title fw-bold text-truncate mb-2">@listing.Title</h5>
+                                <p class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1"></i>@listing.District, @listing.City</p>
+                                <p class="text-muted small mb-0">Expires: @listing.ExpiryDate.ToString("MMMM dd, yyyy")</p>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex flex-wrap gap-2 justify-content-between">
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@listing.Id" class="btn btn-outline-dark btn-sm" title="Edit Listing">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+
+                                    @if (listing.PropertyTypeId == 5)
+                                    {
+                                        <a asp-action="ManageStudentHousing" asp-route-id="@listing.Id" class="btn btn-warning btn-sm" title="Manage Student Beds">
+                                            <i class="fas fa-bed"></i> Beds
+                                        </a>
+                                    }
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    @if (listing.Status == Nestora.Domain.Enums.ListingStatus.Active)
+                                    {
+                                        <form asp-action="Pause" asp-route-id="@listing.Id" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Pause Listing">
+                                                <i class="fas fa-pause"></i> Pause
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (listing.Status == Nestora.Domain.Enums.ListingStatus.Paused || listing.Status == Nestora.Domain.Enums.ListingStatus.Expired)
+                                    {
+                                        <form asp-action="Republish" asp-route-id="@listing.Id" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Republish Listing">
+                                                <i class="fas fa-play"></i> Publish
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-action="Delete" asp-route-id="@listing.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this listing?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Listing">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
