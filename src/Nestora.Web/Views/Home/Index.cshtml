@@ -1,0 +1,80 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 80vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="display-3 fw-bold mb-4 animate-fade-in">
+                    <i class="fas fa-building me-3"></i>Welcome to Nestora
+                </h1>
+                <p class="lead mb-5 opacity-75">
+                    Your trusted platform for finding the perfect home. Browse rentals, purchase properties,
+                    or find student housing — all in one place.
+                </p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    @if (!Context.Request.Cookies.ContainsKey("NestoraToken"))
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-5 shadow">
+                            <i class="fas fa-user-plus me-2"></i>Get Started
+                        </a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-5">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Profile" asp-action="MyProfile" class="btn btn-primary btn-lg px-5 shadow">
+                            <i class="fas fa-id-card me-2"></i>My Profile
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Nestora?</h2>
+            <p class="text-muted">We make real estate simple, secure, and accessible.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4 feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon bg-primary bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;">
+                            <i class="fas fa-shield-alt fa-lg"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Secure Transactions</h5>
+                        <p class="card-text text-muted">Your payments are protected through our secure escrow system until you confirm satisfaction.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4 feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon bg-success bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;">
+                            <i class="fas fa-home fa-lg"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Verified Listings</h5>
+                        <p class="card-text text-muted">All property owners are verified through our identity verification system for your peace of mind.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm text-center p-4 feature-card">
+                    <div class="card-body">
+                        <div class="feature-icon bg-info bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;">
+                            <i class="fas fa-graduation-cap fa-lg"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Student Housing</h5>
+                        <p class="card-text text-muted">Find affordable per-bed housing options near universities with gender-specific arrangements.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

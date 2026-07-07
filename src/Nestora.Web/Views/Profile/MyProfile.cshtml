@@ -1,0 +1,165 @@
+@model UserProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        @if (!string.IsNullOrEmpty(Model?.ProfileImageUrl))
+                        {
+                            <img src="@Model.ProfileImageUrl" alt="Profile" class="rounded-circle shadow" style="width:120px;height:120px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow" style="width:120px;height:120px;font-size:2.5rem;">
+                                @Model?.FirstName?.FirstOrDefault()@Model?.LastName?.FirstOrDefault()
+                            </div>
+                        }
+                    </div>
+                    <h4 class="fw-bold mb-1">@Model?.FirstName @Model?.LastName</h4>
+                    <p class="text-muted mb-2">@Model?.Email</p>
+                    @if (Model?.Roles?.Any() == true)
+                    {
+                        foreach (var role in Model.Roles)
+                        {
+                            <span class="badge bg-primary me-1">@role</span>
+                        }
+                    }
+
+                    <hr/>
+
+                    <form asp-controller="Profile" asp-action="UploadProfileImage" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-2">
+                            <input type="file" name="profileImage" class="form-control form-control-sm" accept="image/*" />
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-camera me-1"></i>Upload Photo
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model?.Roles?.Contains("Owner") == true)
+            {
+                <div class="card shadow border-0 mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-id-card me-2"></i>Owner Verification</h6>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (Model.VerificationStatus.HasValue)
+                        {
+                            var statusClass = Model.VerificationStatus switch
+                            {
+                                0 => "warning",
+                                1 => "success",
+                                2 => "danger",
+                                _ => "secondary"
+                            };
+                            var statusText = Model.VerificationStatus switch
+                            {
+                                0 => "Pending Review",
+                                1 => "Approved",
+                                2 => "Rejected",
+                                _ => "Unknown"
+                            };
+                            <div class="text-center">
+                                <span class="badge bg-@statusClass fs-6 p-2">@statusText</span>
+                                @if (!string.IsNullOrEmpty(Model.NationalIdNumber))
+                                {
+                                    <p class="text-muted mt-2 mb-0">National ID: @Model.NationalIdNumber</p>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <form asp-controller="Profile" asp-action="SubmitVerification" method="post" enctype="multipart/form-data">
+                                @Html.AntiForgeryToken()
+                                <div class="mb-3">
+                                    <label class="form-label">National ID Number</label>
+                                    <input type="text" name="nationalIdNumber" class="form-control" placeholder="14-digit National ID" pattern="[0-9]{14}" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">National ID Image</label>
+                                    <input type="file" name="nationalIdImage" class="form-control" accept="image/*,.pdf" required />
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="fas fa-paper-plane me-1"></i>Submit for Verification
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-user me-2 text-primary"></i>Profile Details</h5>
+                    <a asp-action="EditProfile" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit me-1"></i>Edit Profile
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">FIRST NAME</label>
+                                <p class="mb-0 fs-5">@(Model?.FirstName ?? "-")</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">LAST NAME</label>
+                                <p class="mb-0 fs-5">@(Model?.LastName ?? "-")</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">EMAIL</label>
+                                <p class="mb-0"><i class="fas fa-envelope me-2 text-muted"></i>@(Model?.Email ?? "-")</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">PHONE NUMBER</label>
+                                <p class="mb-0"><i class="fas fa-phone me-2 text-muted"></i>@(Model?.PhoneNumber ?? "-")</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">GENDER</label>
+                                @{
+                                    var genderText = Model?.Gender switch
+                                    {
+                                        0 => "Male",
+                                        1 => "Female",
+                                        _ => "-"
+                                    };
+                                }
+                                <p class="mb-0"><i class="fas fa-venus-mars me-2 text-muted"></i>@genderText</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">DATE OF BIRTH</label>
+                                <p class="mb-0"><i class="fas fa-calendar me-2 text-muted"></i>@(Model?.DateOfBirth?.ToString("MMMM dd, yyyy") ?? "-")</p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">ADDRESS</label>
+                                <p class="mb-0"><i class="fas fa-map-marker-alt me-2 text-muted"></i>@(Model?.Address ?? "-")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
