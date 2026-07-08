@@ -1,0 +1,138 @@
+@model Nestora.Web.Models.Subscription.SubscriptionIndexViewModel
+@{
+    ViewData["Title"] = "Subscription Packages";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold mb-3" style="background: linear-gradient(135deg, #0f3460, #16213e); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Owner Subscription Plans
+        </h1>
+        <p class="text-muted fs-5">Unlock listing publishing slots, featured placements, and expand your reach on Nestora.</p>
+    </div>
+
+    @if (Model.CurrentSubscription != null)
+    {
+        <div class="card border-0 shadow-sm mb-5 bg-light">
+            <div class="card-body p-4 p-md-5">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <span class="badge bg-@(Model.CurrentSubscription.IsActive ? "success" : "danger") mb-2 fs-6">
+                            @(Model.CurrentSubscription.IsActive ? "Active Subscription" : "Expired Subscription")
+                        </span>
+                        <h3 class="fw-bold">Current Plan: @Model.CurrentSubscription.PackageName</h3>
+                        <p class="text-muted mb-0">
+                            Valid from: <strong>@Model.CurrentSubscription.StartDate.ToString("MMMM dd, yyyy")</strong> 
+                            to: <strong>@Model.CurrentSubscription.EndDate.ToString("MMMM dd, yyyy")</strong>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        @if (Model.CurrentSubscription.IsActive)
+                        {
+                            <form asp-action="Renew" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-warning btn-lg px-4 shadow-sm">
+                                    <i class="fas fa-sync me-2"></i>Renew Subscription
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4 justify-content-center">
+        @foreach (var pkg in Model.Packages)
+        {
+            var cardBorder = pkg.Tier switch
+            {
+                Nestora.Domain.Enums.SubscriptionTier.Standard => "border-primary",
+                Nestora.Domain.Enums.SubscriptionTier.Premium => "border-warning",
+                _ => "border-0"
+            };
+
+            var headerBg = pkg.Tier switch
+            {
+                Nestora.Domain.Enums.SubscriptionTier.Standard => "bg-primary text-white",
+                Nestora.Domain.Enums.SubscriptionTier.Premium => "bg-warning text-dark",
+                _ => "bg-dark text-white"
+            };
+
+            var badgeText = pkg.Tier switch
+            {
+                Nestora.Domain.Enums.SubscriptionTier.Standard => "RECOMMENDED",
+                Nestora.Domain.Enums.SubscriptionTier.Premium => "BEST VALUE",
+                _ => "STARTER"
+            };
+
+            var badgeClass = pkg.Tier switch
+            {
+                Nestora.Domain.Enums.SubscriptionTier.Standard => "bg-white text-primary",
+                Nestora.Domain.Enums.SubscriptionTier.Premium => "bg-dark text-warning",
+                _ => "bg-secondary text-white"
+            };
+
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm @cardBorder text-center position-relative transition-all" style="border-width: 2px;">
+                    <div class="card-header py-4 @headerBg border-0">
+                        <span class="badge @badgeClass fw-bold px-3 py-2 mb-2" style="font-size: 0.75rem;">@badgeText</span>
+                        <h3 class="my-0 fw-bold">@pkg.Name</h3>
+                        <p class="mb-0 opacity-75">@pkg.Description</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-4">
+                            <span class="display-4 fw-bold">@pkg.Price.ToString("C0", new System.Globalization.CultureInfo("en-EG"))</span>
+                            <span class="text-muted">/ @pkg.DurationInDays days</span>
+                        </div>
+                        <ul class="list-unstyled mb-4 text-start">
+                            <li class="mb-3">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <strong>@pkg.MaxListings</strong> Listing Slots
+                            </li>
+                            <li class="mb-3">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <strong>@pkg.FeaturedListings</strong> Featured Listing Slots
+                            </li>
+                            <li class="mb-3">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <strong>@pkg.DurationInDays Days</strong> Duration
+                            </li>
+                            <li class="mb-3">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                24/7 Platform Support
+                            </li>
+                        </ul>
+
+                        @if (Context.Request.Cookies.ContainsKey("NestoraToken"))
+                        {
+                            var hasMatchingActiveSub = Model.CurrentSubscription != null && Model.CurrentSubscription.IsActive;
+                            if (hasMatchingActiveSub && Model.CurrentSubscription!.SubscriptionPackageId == pkg.Id)
+                            {
+                                <button class="btn btn-outline-success w-100 py-2 disabled">
+                                    <i class="fas fa-check me-2"></i>Active Plan
+                                </button>
+                            }
+                            else
+                            {
+                                <form asp-action="Subscribe" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="packageId" value="@pkg.Id" />
+                                    <button type="submit" class="btn btn-@(pkg.Tier == Nestora.Domain.Enums.SubscriptionTier.Standard ? "primary" : "outline-dark") w-100 py-2">
+                                        Subscribe Now
+                                    </button>
+                                </form>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark w-100 py-2">
+                                Login to Subscribe
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

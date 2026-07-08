@@ -1,0 +1,98 @@
+@model Nestora.Application.DTOs.Property.PropertyListingDto
+@{
+    ViewData["Title"] = "Manage Student Housing - " + Model.Title;
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <a asp-action="MyListings" class="btn btn-outline-secondary mb-3">
+            <i class="fas fa-arrow-left me-1"></i>Back to My Listings
+        </a>
+        <h1 class="fw-bold mb-1"><i class="fas fa-graduation-cap text-primary me-2"></i>Student Housing Bed Management</h1>
+        <p class="text-muted fs-5">@Model.Title</p>
+    </div>
+
+    <div class="row">
+        <!-- Bed List Panel -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-bed me-2 text-primary"></i>Beds Inventory</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Bed Number / Reference</th>
+                                    <th>Monthly Rental Price</th>
+                                    <th class="text-center">Current Availability</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var bed in Model.Beds)
+                                {
+                                    <tr>
+                                        <td class="fw-bold"><i class="fas fa-bed text-muted me-2"></i>@bed.BedNumber</td>
+                                        <td class="text-success fw-bold">@bed.BedPrice.ToString("C0", new System.Globalization.CultureInfo("en-EG"))</td>
+                                        <td class="text-center">
+                                            @if (bed.IsAvailable)
+                                            {
+                                                <span class="badge bg-success px-3 py-2">Available</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger px-3 py-2">Rented</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-action="ChangeBedAvailability" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="bedId" value="@bed.Id" />
+                                                <input type="hidden" name="isAvailable" value="@(bed.IsAvailable ? "false" : "true")" />
+                                                <button type="submit" class="btn btn-sm btn-@(bed.IsAvailable ? "warning" : "success") px-3">
+                                                    @if (bed.IsAvailable)
+                                                    {
+                                                        <i class="fas fa-ban me-1"></i><span>Mark Booked</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-check me-1"></i><span>Mark Available</span>
+                                                    }
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4 bg-light">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Housing Rules & Tips</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3 small">
+                            <i class="fas fa-info-circle text-primary me-2"></i>
+                            Gender assignment rules are handled during booking. Ensure that the gender configuration is consistent.
+                        </li>
+                        <li class="mb-3 small">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Marking a bed "Rented" prevents clients from selecting or viewing it as available.
+                        </li>
+                        <li class="mb-0 small">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                            If all beds become vacant, the apartment's active bookings gender assignment will reset.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

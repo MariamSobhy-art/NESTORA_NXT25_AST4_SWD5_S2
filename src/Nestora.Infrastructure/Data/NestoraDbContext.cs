@@ -12,6 +12,13 @@ public class NestoraDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<RefreshToken> RefreshTokens { get; set; }
+    public DbSet<PropertyCategory> PropertyCategories { get; set; }
+    public DbSet<PropertyType> PropertyTypes { get; set; }
+    public DbSet<PropertyListing> PropertyListings { get; set; }
+    public DbSet<PropertyImage> PropertyImages { get; set; }
+    public DbSet<StudentHousingBed> StudentHousingBeds { get; set; }
+    public DbSet<SubscriptionPackage> SubscriptionPackages { get; set; }
+    public DbSet<UserSubscription> UserSubscriptions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

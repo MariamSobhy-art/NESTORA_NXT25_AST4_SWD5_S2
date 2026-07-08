@@ -1,0 +1,327 @@
+@model Nestora.Web.Models.Property.ListingFormViewModel
+@{
+    ViewData["Title"] = "Edit Property - " + Model.UpdateDto.Title;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white py-4 text-center">
+                    <h2 class="fw-bold mb-1"><i class="fas fa-edit me-2 text-primary"></i>Edit Listing</h2>
+                    <p class="mb-0 opacity-75">Modify your property details or upload additional photos.</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Manage Images Section -->
+                    <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-images me-2"></i>Listing Photos</h4>
+                    <div class="row g-3 mb-4">
+                        @foreach (var img in Model.ExistingImages)
+                        {
+                            <div class="col-6 col-md-3">
+                                <div class="card border shadow-xs overflow-hidden h-100">
+                                    <div style="height: 120px; position:relative;">
+                                        <img src="@img.ImageUrl" alt="Property Image" class="w-100 h-100 object-fit-cover" />
+                                        @if (img.IsMain)
+                                        {
+                                            <span class="badge bg-success position-absolute m-1" style="top:0;left:0;">Main Cover</span>
+                                        }
+                                    </div>
+                                    <div class="card-footer bg-light p-2 d-flex justify-content-between">
+                                        @if (!img.IsMain)
+                                        {
+                                            <form asp-action="SetMainImage" asp-route-id="@Model.ListingId" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="imageId" value="@img.Id" />
+                                                <button type="submit" class="btn btn-xs btn-outline-success py-1 px-2" title="Make Cover">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        <form asp-action="DeleteImage" asp-route-id="@Model.ListingId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this photo?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="imageId" value="@img.Id" />
+                                            <button type="submit" class="btn btn-xs btn-outline-danger py-1 px-2" title="Delete Photo">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Upload Additional Images -->
+                    <form asp-action="UploadImages" asp-route-id="@Model.ListingId" method="post" enctype="multipart/form-data" class="mb-5 bg-light p-3 rounded-3 border">
+                        @Html.AntiForgeryToken()
+                        <div class="row align-items-end g-2">
+                            <div class="col-md-9">
+                                <label class="form-label small fw-bold">Upload More Images</label>
+                                <input type="file" name="images" class="form-control" multiple accept="image/*" required />
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-dark w-100">
+                                    <i class="fas fa-upload me-1"></i>Upload
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Edit Property Details Form -->
+                    <form asp-action="Edit" asp-route-id="@Model.ListingId" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Section 1: Basic Information -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-file-invoice me-2"></i>Basic Info</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label asp-for="UpdateDto.Title" class="form-label fw-bold">Listing Title</label>
+                                <input asp-for="UpdateDto.Title" class="form-control" />
+                                <span asp-validation-for="UpdateDto.Title" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="UpdateDto.Description" class="form-label fw-bold">Detailed Description</label>
+                                <textarea asp-for="UpdateDto.Description" class="form-control" rows="5"></textarea>
+                                <span asp-validation-for="UpdateDto.Description" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="UpdateDto.PropertyCategoryId" class="form-label fw-bold">Property Category</label>
+                                <select asp-for="UpdateDto.PropertyCategoryId" class="form-select">
+                                    @foreach (var cat in Model.Categories)
+                                    {
+                                        <option value="@cat.Id">@cat.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="UpdateDto.PropertyCategoryId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="UpdateDto.PropertyTypeId" id="PropertyTypeIdSelect" class="form-label fw-bold">Property Type</label>
+                                <select asp-for="UpdateDto.PropertyTypeId" class="form-select">
+                                    @foreach (var t in Model.Types)
+                                    {
+                                        <option value="@t.Id">@t.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="UpdateDto.PropertyTypeId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="UpdateDto.ListingType" class="form-label fw-bold">Listing Type</label>
+                                <select asp-for="UpdateDto.ListingType" class="form-select">
+                                    <option value="0">Rent</option>
+                                    <option value="1">Sale</option>
+                                </select>
+                                <span asp-validation-for="UpdateDto.ListingType" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="UpdateDto.Price" class="form-label fw-bold">Price (EGP)</label>
+                                <input asp-for="UpdateDto.Price" class="form-control" type="number" step="0.01" />
+                                <span asp-validation-for="UpdateDto.Price" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Specifications -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-list me-2"></i>Specifications</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.Area" class="form-label fw-bold">Area (sqm)</label>
+                                <input asp-for="UpdateDto.Area" class="form-control" type="number" />
+                                <span asp-validation-for="UpdateDto.Area" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.Rooms" class="form-label fw-bold">Rooms</label>
+                                <input asp-for="UpdateDto.Rooms" class="form-control" type="number" />
+                                <span asp-validation-for="UpdateDto.Rooms" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.Bathrooms" class="form-label fw-bold">Bathrooms</label>
+                                <input asp-for="UpdateDto.Bathrooms" class="form-control" type="number" />
+                                <span asp-validation-for="UpdateDto.Bathrooms" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.Floor" class="form-label fw-bold">Floor</label>
+                                <input asp-for="UpdateDto.Floor" class="form-control" type="number" />
+                                <span asp-validation-for="UpdateDto.Floor" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.TotalFloors" class="form-label fw-bold">Total Floors in Bldg</label>
+                                <input asp-for="UpdateDto.TotalFloors" class="form-control" type="number" />
+                                <span asp-validation-for="UpdateDto.TotalFloors" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.YearBuilt" class="form-label fw-bold">Year Built</label>
+                                <input asp-for="UpdateDto.YearBuilt" class="form-control" type="number" />
+                                <span asp-validation-for="UpdateDto.YearBuilt" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Location -->
+                        <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-map-marker-alt me-2"></i>Location</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.Governorate" class="form-label fw-bold">Governorate</label>
+                                <input asp-for="UpdateDto.Governorate" class="form-control" />
+                                <span asp-validation-for="UpdateDto.Governorate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.City" class="form-label fw-bold">City</label>
+                                <input asp-for="UpdateDto.City" class="form-control" />
+                                <span asp-validation-for="UpdateDto.City" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="UpdateDto.District" class="form-label fw-bold">District</label>
+                                <input asp-for="UpdateDto.District" class="form-control" />
+                                <span asp-validation-for="UpdateDto.District" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="UpdateDto.FullAddress" class="form-label fw-bold">Full Address Details</label>
+                                <input asp-for="UpdateDto.FullAddress" class="form-control" />
+                                <span asp-validation-for="UpdateDto.FullAddress" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Student Housing (Shown Dynamically) -->
+                        <div id="StudentHousingFields" class="p-4 bg-light rounded-3 mb-4" style="display: none;">
+                            <h4 class="fw-bold mb-3 border-bottom pb-2 text-primary"><i class="fas fa-graduation-cap me-2"></i>Student Housing Specifics</h4>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label asp-for="UpdateDto.NearbyUniversity" class="form-label fw-bold">Nearby University</label>
+                                    <input asp-for="UpdateDto.NearbyUniversity" class="form-control" />
+                                    <span asp-validation-for="UpdateDto.NearbyUniversity" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="UpdateDto.GenderAssignment" class="form-label fw-bold">Gender Restriction</label>
+                                    <select asp-for="UpdateDto.GenderAssignment" class="form-select">
+                                        <option value="0">Unassigned</option>
+                                        <option value="1">Male Only</option>
+                                        <option value="2">Female Only</option>
+                                    </select>
+                                    <span asp-validation-for="UpdateDto.GenderAssignment" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="UpdateDto.SharingType" class="form-label fw-bold">Sharing Preference</label>
+                                    <select asp-for="UpdateDto.SharingType" class="form-select">
+                                        <option value="0">Shared Room</option>
+                                        <option value="1">Private Room</option>
+                                    </select>
+                                    <span asp-validation-for="UpdateDto.SharingType" class="text-danger small"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="UpdateDto.Utilities" class="form-label fw-bold">Utilities Details</label>
+                                    <input asp-for="UpdateDto.Utilities" class="form-control" />
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">Beds Setup</h5>
+                                <button type="button" id="AddBedBtn" class="btn btn-sm btn-dark">
+                                    <i class="fas fa-plus me-1"></i>Add Bed
+                                </button>
+                            </div>
+                            <div id="BedsContainer">
+                                @for (int i = 0; i < Model.UpdateDto.Beds.Count; i++)
+                                {
+                                    <div class="row g-2 mb-2 align-items-end bed-row">
+                                        <div class="col-md-5">
+                                            <label class="form-label small">Bed Reference Number</label>
+                                            <input type="text" name="UpdateDto.Beds[@i].BedNumber" value="@Model.UpdateDto.Beds[i].BedNumber" class="form-control" required />
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label small">Bed Monthly Price (EGP)</label>
+                                            <input type="number" name="UpdateDto.Beds[@i].BedPrice" value="@Model.UpdateDto.Beds[i].BedPrice" class="form-control" required min="1" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-danger w-100 remove-bed-btn">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-save me-2"></i>Save Changes
+                            </button>
+                            <a asp-action="MyListings" class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var typeSelect = document.querySelector('#PropertyTypeIdSelect select');
+            var studentHousingFields = document.getElementById('StudentHousingFields');
+            var bedsContainer = document.getElementById('BedsContainer');
+            var addBedBtn = document.getElementById('AddBedBtn');
+            var bedIndex = @Model.UpdateDto.Beds.Count;
+
+            function toggleStudentHousing() {
+                if (typeSelect.value === '5') { // 5 is Student Housing ID
+                    studentHousingFields.style.display = 'block';
+                } else {
+                    studentHousingFields.style.display = 'none';
+                }
+            }
+
+            function addBedRow() {
+                var row = document.createElement('div');
+                row.className = 'row g-2 mb-2 align-items-end bed-row';
+                row.innerHTML = `
+                    <div class="col-md-5">
+                        <label class="form-label small">Bed Reference Number</label>
+                        <input type="text" name="UpdateDto.Beds[${bedIndex}].BedNumber" class="form-control" placeholder="e.g. Bed" required />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small">Bed Monthly Price (EGP)</label>
+                        <input type="number" name="UpdateDto.Beds[${bedIndex}].BedPrice" class="form-control" placeholder="e.g. 2500" required min="1" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-danger w-100 remove-bed-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                row.querySelector('.remove-bed-btn').addEventListener('click', function () {
+                    row.remove();
+                    reindexBeds();
+                });
+
+                bedsContainer.appendChild(row);
+                bedIndex++;
+            }
+
+            function reindexBeds() {
+                var rows = bedsContainer.querySelectorAll('.bed-row');
+                bedIndex = 0;
+                rows.forEach(function (row) {
+                    row.querySelector('input[name*="BedNumber"]').name = `UpdateDto.Beds[${bedIndex}].BedNumber`;
+                    row.querySelector('input[name*="BedPrice"]').name = `UpdateDto.Beds[${bedIndex}].BedPrice`;
+                    bedIndex++;
+                });
+            }
+
+            // Bind existing remove buttons
+            bedsContainer.querySelectorAll('.remove-bed-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    btn.closest('.bed-row').remove();
+                    reindexBeds();
+                });
+            });
+
+            typeSelect.addEventListener('change', toggleStudentHousing);
+            addBedBtn.addEventListener('click', addBedRow);
+
+            toggleStudentHousing(); // Run initially
+        });
+    </script>
+}
